@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(vMAR VERSION 0.1.16 LANGUAGES C)
+project(vMAR VERSION 0.2.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -41,7 +41,7 @@ if(VMAR_STRICT_PARITY_FIXTURES AND VMAR_FIXTURE_MISSING)
   message(FATAL_ERROR "Missing required parity fixtures (strict mode): ${_vmar_missing_text}")
 endif()
 
-add_library(vmar_core STATIC src/vmar_core.c src/vmar_state_layout.c src/vmar_neuron.c src/vmar_memory.c src/vmar_control.c src/vmar_custom_activation.c src/vmar_adaptive_control.c src/vmar_regime.c src/vmar_trace.c src/vmar_network.c src/vmar_network_system.c src/vmar_network_mechanism.c)
+add_library(vmar_core STATIC src/vmar_core.c src/vmar_step_observation.c src/vmar_state_layout.c src/vmar_neuron.c src/vmar_memory.c src/vmar_control.c src/vmar_custom_activation.c src/vmar_adaptive_control.c src/vmar_regime.c src/vmar_trace.c src/vmar_network.c src/vmar_network_system.c src/vmar_network_mechanism.c)
 add_library(vmar::core ALIAS vmar_core)
 option(VMAR_BUILD_PYTHON_FFI "Build optional shared C23 library for Python ctypes research" OFF)
 if(VMAR_BUILD_PYTHON_FFI)
@@ -105,6 +105,13 @@ if(VMAR_BUILD_TESTS)
     target_compile_options(vmar_test_core PRIVATE -Wall -Wextra -Wpedantic)
   endif()
   add_test(NAME vmar_core_contracts COMMAND vmar_test_core)
+
+  add_executable(vmar_test_step_observation tests/test_step_observation.c)
+  target_link_libraries(vmar_test_step_observation PRIVATE vmar::core m)
+  if(CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(vmar_test_step_observation PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
+  add_test(NAME vmar_step_observation_contracts COMMAND vmar_test_step_observation)
 
   add_executable(vmar_test_state_layout tests/test_state_layout.c)
   target_link_libraries(vmar_test_state_layout PRIVATE vmar::core m)
@@ -332,7 +339,7 @@ include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 install(TARGETS vmar_core EXPORT vMARCoreTargets
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(FILES include/vmar/vmar.h include/vmar/state_layout.h include/vmar/neuron.h include/vmar/memory.h include/vmar/control.h include/vmar/custom_activation.h include/vmar/adaptive_control.h include/vmar/regime.h include/vmar/trace.h include/vmar/network.h include/vmar/network_system.h include/vmar/network_mechanism.h
+install(FILES include/vmar/vmar.h include/vmar/step_observation.h include/vmar/state_layout.h include/vmar/neuron.h include/vmar/memory.h include/vmar/control.h include/vmar/custom_activation.h include/vmar/adaptive_control.h include/vmar/regime.h include/vmar/trace.h include/vmar/network.h include/vmar/network_system.h include/vmar/network_mechanism.h
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/vmar)
 install(EXPORT vMARCoreTargets NAMESPACE vmar::
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/vMAR)

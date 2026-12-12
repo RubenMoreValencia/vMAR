@@ -1,25 +1,36 @@
-# vMAR — Independent differential core (C23)
+# vMAR 0.2.0 — Differential core and proposal observation (C23)
 
-**Distribution review (2026-11-27):** source package for C23 applications and
-native Python consumers. The maintainer must review the final source changes
-before updating GitHub; this archive is not itself an official GitHub release.
+**VM-H03 candidate (2026-12-12):** this source folder prepares an additive
+proposal-observation API for review in the existing vMAR repository. It is not
+a Git commit, tag, or official release. The supplied source archive did not
+include usable Git history; compare the candidate against the local GitHub
+Desktop checkout before applying changes.
 
 **Start here:** [Installation in macOS/Linux and Colab](docs/INSTALLATION_EN.md) ·
 [Public API inventory](docs/PUBLIC_DISTRIBUTION_INVENTORY.md) ·
 [Evidence and release checklist](docs/PUBLICATION_EVIDENCE.md) ·
+[VM-H01–03 decision](docs/VMAR_DEH_VM_H01_H03.md) ·
+[candidate status](docs/ESTADO_VM_H03.md) ·
+[acceptance sequence](docs/ACEPTACION_VM_H03.md) ·
 [Spanish introduction](README.es.md).
 
-Python's published distribution name is `vmar-dynamics` (`import vmar`),
-version `0.1.16a2` in this candidate. The CMake C23 project version is
-`0.1.16`. These identifiers intentionally describe the same C23 baseline at
-different packaging stages; they are not independent mathematical engines.
+Python package name: `vmar-dynamics` (`import vmar`), candidate `0.2.0a1`.
+The CMake C23 project candidate is `0.2.0`. This is an additive minor step
+within the experimental 0.x line; no stable ABI or release tag is claimed.
 
-> **G0.9-P.3 interoperability candidate:** The native library's installed
+> **VM-H01 / VM-H02 disposition:** retain the general callback and `vmar_step`
+> for state vectors that include physical, controller, and observer states.
+> No second integrator or special state composer is added. **VM-H03 candidate:**
+> `vmar_step_observe` reports actual field-evaluation count and proposal status
+> while leaving confirmation and commit to the caller. This is separate from
+> the learning-specific acceptance policy in `vmar_control_step`.
+>
+> **G0.9-P.3 interoperability baseline:** The native library's installed
 > `vmar/*.h` contracts and `vmar::core` CMake target are the language-neutral
-> interface for *any* C23-compatible consumer. The new `vmar.interop`
+> interface for *any* C23-compatible consumer. The G0.9-P.3 `vmar.interop`
 > Python layer exposes validated neural-network, memory, feedback,
-> M0/M1/M2/M3 and tracing families, in addition to Euler/RK4. The underlying
-> C23 numerical implementations remain unchanged. See
+> M0/M1/M2/M3 and tracing families. VM-H03 adds the proposal-observation
+> wrapper without changing Euler/RK4 mathematics. See
 > [public coverage matrix](docs/PYTHON_INTEROP_MATRIX.md),
 > [Colab bridge recovery](docs/COLAB_BRIDGE_RECOVERY.md), and
 > [release gates](docs/PYTHON_INTEROP_RELEASE_REVIEW.md).
@@ -57,6 +68,8 @@ from vmar import Differential
 model = Differential(field=lambda t, y: (-y[0],), initial_state=[1.0])
 trajectory = model.integrate(method="rk4", step=0.1, steps=10)
 print(trajectory.state)  # approximately (0.3678797744124984,)
+proposal = model.propose((1.0,), method="rk4", time=0.0, step=0.1)
+print(proposal.field_evaluations, proposal.state)  # 4; not committed
 ```
 
 The pip distribution is `vmar-dynamics`; `vmar` is its Python import name.
@@ -107,7 +120,7 @@ source-history or third-party rights audit.
 The scientific strict-parity gate requires the original 14 R-produced
 fixtures and is deliberately separate from the installation smoke test.
 
-**Project status:** version 0.1.16-alpha (as declared by CMake and API headers).
+**Project status:** candidate 0.2.0-alpha (as declared by CMake and API headers).
 **G0.8-D mathematical consolidation:** the C01 local Hessian diagnostic is
 technically validated as a **separate experimental opt-in** target, not a
 part of the installed stable core or a curvature-controlled learning mode.

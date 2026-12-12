@@ -8,7 +8,7 @@ from setuptools import Extension, setup
 ROOT = Path(__file__).resolve().parent
 CORE_SOURCES = [
     "vmar_core", "vmar_state_layout", "vmar_neuron", "vmar_memory",
-    "vmar_control", "vmar_custom_activation", "vmar_adaptive_control",
+    "vmar_step_observation", "vmar_control", "vmar_custom_activation", "vmar_adaptive_control",
     "vmar_regime", "vmar_trace", "vmar_network", "vmar_network_system",
     "vmar_network_mechanism",
 ]

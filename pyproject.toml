@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vmar-dynamics"
-version = "0.1.16a2"
+version = "0.2.0a1"
 description = "Python interoperability for validated public vMAR C23 numerical families"
 readme = "README.md"
 requires-python = ">=3.9"

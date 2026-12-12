@@ -8,8 +8,8 @@ extern "C" {
 #endif
 
 #define VMAR_API_VERSION_MAJOR 0
-#define VMAR_API_VERSION_MINOR 1
-#define VMAR_API_VERSION_PATCH 16
+#define VMAR_API_VERSION_MINOR 2
+#define VMAR_API_VERSION_PATCH 0
 
 typedef enum vmar_status {
     VMAR_OK = 0,

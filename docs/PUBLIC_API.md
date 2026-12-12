@@ -1,4 +1,4 @@
-# Public API guide — vMAR C23 (0.1.16-alpha)
+# Public API guide — vMAR C23 (0.2.0 candidate)
 
 ## Audience and package contract
 
@@ -12,6 +12,7 @@ runtime dependency of the installed library.
 | Header | Public capability and boundary |
 |---|---|
 | `vmar/vmar.h` | Status codes, generic vector-field callback, Euler/RK4 step, workspace query, numeric API version macros. |
+| `vmar/step_observation.h` | Additive VM-H03 proposal receipt: actual field-call count, numerical status, candidate-valid flag; does not accept or commit a step. |
 | `vmar/neuron.h` | Scalar-output neuron, activation and gradient-flow reference. |
 | `vmar/network.h` | Fully connected arbitrary-depth **scalar-output regression**, layer layouts, row-major parameters, forward pass, analytic MSE gradient and field. |
 | `vmar/memory.h` | EMA, exact constant-signal relaxation, neural augmented-state field. |
@@ -58,6 +59,7 @@ The executable working example is
 
 ## Version/provenance
 
-`CMakeLists.txt` and `vmar/vmar.h` contain numeric version `0.1.16`.
-`alpha` is an explicit release-stage label, not a separate binary API
-macro. Record the source commit or archive SHA-256 with every study.
+`CMakeLists.txt` and `vmar/vmar.h` contain numeric candidate version `0.2.0`.
+The proposed Python distribution version is `0.2.0a1`. This folder is not an
+official tag or release. Record the exact commit and archive SHA-256 with every
+study.

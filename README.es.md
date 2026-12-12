@@ -1,23 +1,35 @@
-# vMAR — Núcleo computacional diferencial en C23
+# vMAR 0.2.0 — Núcleo diferencial y observación de propuestas en C23
 
-**Carpeta preparada para revisión de publicación (27-11-2026).** Contiene la
-biblioteca C23 y el consumidor Python nativo. No representa todavía una
-publicación oficial ni compromete una ABI estable para los contratos
-experimentales.
+**Candidata VM-H03 (12-12-2026).** Esta carpeta prepara una API aditiva de
+observación de propuestas para revisar en el repositorio existente de vMAR.
+No es un commit, tag ni release oficial. El ZIP de fuentes recibido no trae
+historial Git utilizable; compara esta candidata con tu checkout de GitHub
+Desktop antes de aplicar los cambios.
 
 **Guías iniciales:** [instalación y Colab](docs/INSTALACION_ES.md) ·
 [inventario de API](docs/PUBLIC_DISTRIBUTION_INVENTORY.md) ·
-[evidencias y requisitos de publicación](docs/PUBLICATION_EVIDENCE.md).
+[evidencias y requisitos de publicación](docs/PUBLICATION_EVIDENCE.md) ·
+[expediente VM-H01–03](docs/VMAR_DEH_VM_H01_H03.md) ·
+[estado de candidata](docs/ESTADO_VM_H03.md) ·
+[secuencia de aceptación](docs/ACEPTACION_VM_H03.md).
 
-La distribución Python se instala con el nombre `vmar-dynamics==0.1.16a2` y
-se importa como `vmar`. El proyecto C23 declara `0.1.16`; las diferencias
-de sufijo reflejan el estado preliminar del empaquetado Python.
+El paquete Python se llama `vmar-dynamics` (`import vmar`), candidata
+`0.2.0a1`. El proyecto C23 propone la versión `0.2.0`. Es una ampliación
+aditiva de la línea experimental 0.x; no declara ABI estable ni release.
 
-> **Candidata G0.9-P.3:** la API pública C23 (`include/vmar/*.h`) y el
+> **VM-H01 / VM-H02:** se conserva el callback general y `vmar_step` para
+> integrar un vector de estado que puede incluir variables físicas, de control
+> y observación. No se añade un segundo integrador ni un compositor de estado.
+> **VM-H03 candidata:** `vmar_step_observe` registra el número real de
+> evaluaciones del campo y el estado de la propuesta; la confirmación y el
+> commit siguen a cargo del consumidor. Esta función no introduce una política
+> de aceptación física o de aprendizaje.
+>
+> **Base de interoperabilidad G0.9-P.3:** la API pública C23 (`include/vmar/*.h`) y el
 > destino `vmar::core` son la interfaz independiente del lenguaje para
-> cualquier consumidor. La nueva capa Python incorpora redes, gradientes,
-> memoria, control, modos M0–M3 y trazabilidad, además de Euler/RK4.
-> No se modifican ni duplican los algoritmos numéricos consolidados.
+> cualquier consumidor. La capa G0.9-P.3 de Python incorpora redes, gradientes,
+> memoria, control, modos M0–M3 y trazabilidad. VM-H03 añade observación de
+> propuestas sin cambiar la matemática de Euler/RK4.
 > Consulta la [matriz C23–R–Python](docs/PYTHON_INTEROP_MATRIX.md) y la
 > [recuperación del puente Colab](docs/COLAB_BRIDGE_RECOVERY.md).
 
@@ -55,6 +67,8 @@ from vmar import Differential
 modelo = Differential(field=lambda t, y: (-y[0],), initial_state=[1.0])
 resultado = modelo.integrate(method="rk4", step=0.1, steps=10)
 print(resultado.state)  # aproximadamente (0.3678797744124984,)
+propuesta = modelo.propose((1.0,), method="rk4", time=0.0, step=0.1)
+print(propuesta.field_evaluations, propuesta.state)  # 4; no se confirma
 ```
 
 El nombre del paquete distribuido es `vmar-dynamics`; la importación es
@@ -63,9 +77,8 @@ integradores en Python. La API inicial G0.9-P.2 contenía solo integración;
 esta candidata la amplía con capacidades generales aprobadas. Véase la
 [matriz de correspondencia](docs/PYTHON_INTEROP_MATRIX.md).
 
-**Estado:** versión de desarrollo `0.1.16-alpha`. Esta denominación expresa
-el estado preliminar; las macros públicas y CMake identifican la versión
-numérica `0.1.16`. [Technical README in English](README.md).
+**Estado:** candidata `0.2.0-alpha`, en revisión y sin tag/release. La versión
+numérica de CMake y las macros públicas es `0.2.0`. [Technical README in English](README.md).
 
 **Documentos de publicación:** [API pública](docs/PUBLIC_API.md) ·
 [reproducibilidad](docs/REPRODUCIBILITY.md) ·

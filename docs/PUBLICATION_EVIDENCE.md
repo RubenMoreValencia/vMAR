@@ -1,5 +1,11 @@
 # Publication evidence and review checklist
 
+> **Version boundary:** the evidence entries below are historical G0.9
+> records for the 0.1.16 / 0.1.16a2 baseline. They do not accept VM-H03 or
+> vMAR 0.2.0. The current candidate status and gates are in
+> [ESTADO_VM_H03.md](ESTADO_VM_H03.md) and
+> [ACEPTACION_VM_H03.md](ACEPTACION_VM_H03.md).
+
 ## Evidence available before repository update
 
 - **Current prepared-folder verification (Linux/Python 3.12):** wheel

@@ -3,6 +3,7 @@
 | Domain | C23 library | Python consumer | R reference |
 | --- | --- | --- | --- |
 | Euler/RK4 integration | `vmar/vmar.h` | `Differential` | `vMAR.Core` |
+| Proposal status and actual field-call count | `vmar/step_observation.h` | `Differential.propose` | `vMAR.Core` |
 | Built-in activations | `vmar/neuron.h` | `activation` | `vMAR.Core` |
 | Network, gradient, learning field | `vmar/network.h` | `Network` | `vMAR.Core` |
 | Explicit memory | `vmar/memory.h` | `memory_ema`, `memory_relaxation` | `vMAR.Core` |

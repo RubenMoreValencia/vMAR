@@ -1,5 +1,19 @@
 # Changelog — vMAR C23
 
+## 0.2.0-alpha — VM-H03 proposal-observation candidate
+
+- Added `vmar_step_observe`, an additive C23 API that returns the actual number
+  of vector-field evaluations and whether the numerical candidate is valid.
+- Preserves `vmar_step`, Euler/RK4, existing neural policies, and the generic
+  caller-owned vector-field contract.
+- A proposal is not an accepted controller decision and does not commit state
+  or time. The caller composes physical, controller, and observer state in its
+  vector, then decides whether to confirm the candidate.
+- VM-H01 / VM-H02 reuse the existing callback and variable-dimension state;
+  no new integrator or state-composition API was added.
+- Acceptance evidence and publication remain pending; see
+  `docs/VMAR_DEH_VM_H03.md` and `docs/ACEPTACION_VM_H03.md`.
+
 ## Unreleased — G0.9-P.3 Python interoperability distribution candidate
 
 - Exposed approved native C23 families to Python: activations, memory,
