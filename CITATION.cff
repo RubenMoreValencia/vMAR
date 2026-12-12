@@ -1,10 +1,17 @@
 cff-version: 1.2.0
-message: "If you use this software in scientific work, cite this software entry and the specific version employed."
+message: "If you use vMAR in research, cite the software version and exact source revision."
+title: "vMAR: Independent Differential Core for Observable Neural Learning"
 type: software
-title: "vMAR.EQUDIF: C23 Mathematical Differential Systems and Interoperable API"
 authors:
-  - family-names: "More Valencia"
-    given-names: "Rubén Alexander"
-version: "0.5.0.dev1"
-license: MIT
-abstract: "Differential problem contracts, MIMO state-space field/output evaluation, versioned C23 FFI, and independent R-C23 verification."
+  - family-names: More Valencia
+    given-names: Rubén Alexander
+version: 0.2.0-alpha
+abstract: >-
+  Experimental C23 computational core for observable neural learning
+  dynamics, explicit memory, feedback control, and differential-step
+  proposal observation; no stable ABI is declared for the 0.x line.
+keywords:
+  - neural learning dynamics
+  - dynamical systems
+  - C23
+  - DSNeuralRNAS

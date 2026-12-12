@@ -1,253 +1,159 @@
-# vMAR.EQUDIF — EQ-F5: sistemas lineales de estado y entradas MIMO
+# vMAR 0.2.0 — Núcleo diferencial y observación de propuestas en C23
 
-La candidata **0.5.0.dev1** amplía vMAR.EQUDIF con EQ-H01 y EQ-H02 según la Directiva DEH-vMAR 1.0. Conserva las familias EQ-F1–EQ-F4, `FormalProblem.v1` y la ABI FFI 1.0; añade el constructor nativo C23 para `x'=Ax+Bu(t), y=Cx+Du(t)`, con dimensiones independientes, matrices copiadas y operaciones separadas de campo y salida que reciben la entrada del consumidor. Esta entrada puede ser constante, por intervalos ZOH o suministrada por un proveedor validado. vMAR integra el campo; EQUDIF no duplica el integrador ni impone una dependencia obligatoria de compilación con vMAR.
+**Candidata VM-H03 (12-12-2026).** Esta carpeta prepara una API aditiva de
+observación de propuestas para revisar en el repositorio existente de vMAR.
+No es un commit, tag ni release oficial. El ZIP de fuentes recibido no trae
+historial Git utilizable; compara esta candidata con tu checkout de GitHub
+Desktop antes de aplicar los cambios.
 
-> **Estado:** Aceptación técnica de EQ-F4 y EQ-F5 aprobada en macOS: oráculos R independientes, CTest Release y con sanitizadores (9/9 cada uno), consumidor C instalado, consumidor de campo vMAR y Python (21/21). Se mantiene como candidata de desarrollo 0.5.0.dev1, no como versión estable. La integración en GitHub aún requiere revisar el diff y la procedencia.
+**Guías iniciales:** [instalación y Colab](docs/INSTALACION_ES.md) ·
+[inventario de API](docs/PUBLIC_DISTRIBUTION_INVENTORY.md) ·
+[evidencias y requisitos de publicación](docs/PUBLICATION_EVIDENCE.md) ·
+[expediente VM-H01–03](docs/VMAR_DEH_VM_H01_H03.md) ·
+[estado de candidata](docs/ESTADO_VM_H03.md) ·
+[secuencia de aceptación](docs/ACEPTACION_VM_H03.md).
 
-## EQ-F5 — contrato funcional inicial
+El paquete Python se llama `vmar-dynamics` (`import vmar`), candidata
+`0.2.0a1`. El proyecto C23 propone la versión `0.2.0`. Es una ampliación
+aditiva de la línea experimental 0.x; no declara ABI estable ni release.
 
-- `A(nx,nx)`, `B(nx,nu)`, `C(ny,nx)`, `D(ny,nu)` en orden por filas; dimensiones configurables dentro de los máximos publicados en el contrato.
-- El consumidor determina la entrada y la entrega en cada evaluación; para entradas ZOH, conserva la muestra de cada segmento durante todas las etapas del paso de integración.
-- `vmar_equdif_state_space_field()` evalúa `dx/dt`; `vmar_equdif_state_space_output()` evalúa `y`. No integran ni mutan estados.
-- EQUDIF no integra esta nueva familia; `examples/vmar_consumer/` demuestra el consumo del campo mediante `vmar_step`.
-- La FFI se mantiene en ABI 1.0; `VMAR_EQUDIF_FFI_STATE_SPACE` anuncia la capacidad aditiva. `FormalProblem.v1` no se altera.
+> **VM-H01 / VM-H02:** se conserva el callback general y `vmar_step` para
+> integrar un vector de estado que puede incluir variables físicas, de control
+> y observación. No se añade un segundo integrador ni un compositor de estado.
+> **VM-H03 candidata:** `vmar_step_observe` registra el número real de
+> evaluaciones del campo y el estado de la propuesta; la confirmación y el
+> commit siguen a cargo del consumidor. Esta función no introduce una política
+> de aceptación física o de aprendizaje.
+>
+> **Base de interoperabilidad G0.9-P.3:** la API pública C23 (`include/vmar/*.h`) y el
+> destino `vmar::core` son la interfaz independiente del lenguaje para
+> cualquier consumidor. La capa G0.9-P.3 de Python incorpora redes, gradientes,
+> memoria, control, modos M0–M3 y trazabilidad. VM-H03 añade observación de
+> propuestas sin cambiar la matemática de Euler/RK4.
+> Consulta la [matriz C23–R–Python](docs/PYTHON_INTEROP_MATRIX.md) y la
+> [recuperación del puente Colab](docs/COLAB_BRIDGE_RECOVERY.md).
 
-Para iniciar la secuencia desde Terminal en macOS, sigue cada fase en [ACEPTACION_EQ_F5.md](docs/ACEPTACION_EQ_F5.md); comienza comprobando los recibos de EQ-F4. No ejecutes el nuevo gate final mientras esa evidencia previa siga sin reconciliarse.
+```python
+from vmar import Network, NetworkMechanism, memory_ema
 
----
+red = Network((2, 4, 1))
+print(red.predict([[1., 0.]]))
+print(memory_ema((0., 0.), (1., 2.), .8))
+print(NetworkMechanism(red, [[1., 0.]], [1.], mode="observe").step())
+```
 
-# Legado vMAR.EQUDIF — EQ-F4: integración matemática aplicada y publicación
+Para ejecutar un caso completo desde Python utiliza
+`python examples/python_public_consumer.py` después de instalar el paquete.
+Las activaciones personalizadas y los regímenes adaptativos especializados
+siguen siendo contratos C23 experimentales que requieren adaptadores propios.
 
-Implementación nativa e independiente de R para las fases **EQ-F2 (matemática validada), EQ-F3 (ABI y consumidores) y EQ-F4 (aplicaciones y publicación)** del ecosistema vMAR. Parte de los contratos aprobados en EQ-F1 y de la fuente `EQUDIF.DSNeuralRNAS_0.2.0.27_F20L33_HF1.zip`.
+## Uso directo desde Python (experimental)
 
-> **Estado:** EQ-F2 y EQ-F3 ya fueron validados independientemente en RStudio en macOS: 2.513 estados, 18 casos, ABI FFI 1.0 y enlace Python. EQ-F4 presenta nuevas aplicaciones **sin modificar el núcleo C23 ni la ABI aprobados**. El cierre de F4 requiere la validación RStudio de su nuevo banco aplicado. El núcleo no requiere Lexico, PLN, PySINDy ni un motor R.
+**Antes de actualizar GitHub**, instala la carpeta descargada con
+`python3 -m pip install ./vMAR` desde su directorio padre. El comando
+de GitHub siguiente corresponde a la versión que se encuentre publicada en
+el repositorio, que podría diferir de esta candidata.
 
-## EQ-F4 — Experimentación matemática sobre el núcleo congelado
-
-Se incorpora un banco determinista de **6 escenarios** y **3.006 estados**. Permite observar tres regímenes de un oscilador amortiguado y tres niveles de excitación externa en una ecuación forzada. Cada ejecución registra `y(t)`, `y'(t)`, energía física, trabajo de entrada, disipación y residuo del balance energético. Para los osciladores se compara además con la solución analítica y una malla refinada.
-
-No se define la energía física como pérdida de entrenamiento y **un aumento de energía bajo forzamiento es un comportamiento posible y medible**, no un rechazo experimental. Las figuras y referencias se encuentran en `docs/EQ_F4_APLICACIONES.md`.
-
-### Lion C — secuencia EQ-F4
+En Linux o macOS, con un compilador compatible con las características C23
+requeridas, puede instalarse desde GitHub:
 
 ```sh
-mkdir -p evidencia/EQ_F4
-set -o pipefail
-
-cmake -S . -B build-vmar-equdif -DCMAKE_BUILD_TYPE=Debug -DVMAR_EQUDIF_BUILD_SHARED=ON \
-  2>&1 | tee evidencia/EQ_F4/01-cmake.log
-cmake --build build-vmar-equdif \
-  2>&1 | tee evidencia/EQ_F4/02-compilacion.log
-ctest --test-dir build-vmar-equdif --output-on-failure \
-  2>&1 | tee evidencia/EQ_F4/03-ctest.log
-make check 2>&1 | tee evidencia/EQ_F4/04-make-check.log
-make shared 2>&1 | tee evidencia/EQ_F4/05-shared.log
-make emit
-make build/example_eq_f4_applied
-./build/example_eq_f4_applied
+python -m pip install "git+https://github.com/RubenMoreValencia/vMAR.git"
 ```
 
-Se esperan **7 pruebas CTest**: las cinco de EQ-F2/F3 más las dos de dinámica aplicada (estática/compartida). La biblioteca compartida sigue siendo `build/libvmar_equdif.dylib` en macOS.
+```python
+from vmar import Differential
 
-### Python — consumo aplicado y evidencia
+modelo = Differential(field=lambda t, y: (-y[0],), initial_state=[1.0])
+resultado = modelo.integrate(method="rk4", step=0.1, steps=10)
+print(resultado.state)  # aproximadamente (0.3678797744124984,)
+propuesta = modelo.propose((1.0,), method="rk4", time=0.0, step=0.1)
+print(propuesta.field_evaluations, propuesta.state)  # 4; no se confirma
+```
 
-Si mantienes el entorno `.venv-eq-f3`, puedes continuar utilizándolo:
+El nombre del paquete distribuido es `vmar-dynamics`; la importación es
+`vmar`. La instalación compila el **núcleo C23 original**; no reproduce sus
+integradores en Python. La API inicial G0.9-P.2 contenía solo integración;
+esta candidata la amplía con capacidades generales aprobadas. Véase la
+[matriz de correspondencia](docs/PYTHON_INTEROP_MATRIX.md).
+
+**Estado:** candidata `0.2.0-alpha`, en revisión y sin tag/release. La versión
+numérica de CMake y las macros públicas es `0.2.0`. [Technical README in English](README.md).
+
+**Documentos de publicación:** [API pública](docs/PUBLIC_API.md) ·
+[reproducibilidad](docs/REPRODUCIBILITY.md) ·
+[auditoría G0.9-A.3](docs/G0.9-A3_RELEASE_READINESS.md) ·
+[declaración de procedencia](docs/PROVENANCE_DECLARATION_ES.md).
+
+vMAR investiga el aprendizaje neuronal como evolución dinámica observable,
+con memoria explícita y control retroalimentado. Forma parte de la línea
+científica **DSNeuralRNAS** —Dinámica de Sistemas; Regresores Neuronales y
+Arquitecturas Simples— desarrollada por Rubén Alexander More Valencia.
+
+No es una conversión de todo el ecosistema DSNeuralRNAS ni pretende
+reemplazar a `DSNeuralRNAS.FormalSpec` o a la implementación matemática
+de referencia `vMAR.Core` en R.
+
+## Capacidades actuales
+
+- Integración numérica Euler y RK4 de campos diferenciales explícitos.
+- Neuronas y redes multicapa densas de salida escalar, con gradientes
+  analíticos y funciones de activación configurables.
+- Estados aumentados que distinguen parámetros neuronales y memoria.
+- M0: referencia sin evolución de memoria; M1: memoria observable
+  (modo predeterminado); M2 y M3: acoplamiento y control experimentales,
+  seleccionados explícitamente.
+- Registros de decisiones, pruebas de contratos y referencias numéricas R–C23.
+
+El diagnóstico de curvatura C01 es **experimental** y se distribuye
+separado del núcleo instalable. Euler y RK4 son integradores, mientras
+que Adam se mantiene como comparación de optimización discreta; no son
+conceptos intercambiables.
+
+## Compilar e instalar
+
+Se necesita un compilador con el soporte C23 requerido por el proyecto y
+CMake 3.21 o posterior. Desde el directorio raíz `vMAR`:
 
 ```sh
-source .venv-eq-f3/bin/activate
-export VMAR_EQUDIF_LIBRARY_PATH="$PWD/build/libvmar_equdif.dylib"
-python -m pip install -e ./python
-python -m unittest discover -s python/tests -v \
-  2>&1 | tee evidencia/EQ_F4/11-python-unittest.log
-python examples/python/04_applied_dynamics.py --out-dir evidencia/EQ_F4 \
-  2>&1 | tee evidencia/EQ_F4/12-python-aplicaciones.log
+cmake -S . -B build-release -DVMAR_BUILD_TESTS=OFF \
+  -DVMAR_BUILD_EXPERIMENTAL_CURVATURE=OFF \
+  -DCMAKE_INSTALL_PREFIX="$PWD/vmar-install"
+cmake --build build-release
+cmake --install build-release
 ```
 
-El conjunto Python completo contiene ahora **21 pruebas**: 9 del enlace F3, 7 de aplicaciones F4 y 5 de contratos nuevos F5. El ejemplo aplicado debe mostrar `EQ-F4 applied C23 export PASS: cases=6, states=3006`. La observación no requiere NumPy ni matplotlib; el modelo de estado F5 expone el campo y deja su integración a vMAR.
-
-Si `vMAR` ya tiene instalado su módulo Python `Differential`, se puede ejecutar opcionalmente:
+Para comprobar que otro programa puede reutilizar la biblioteca:
 
 ```sh
-python examples/python/05_optional_vmar_differential.py
+cmake -S examples/external_consumer -B build-consumer \
+  -DCMAKE_PREFIX_PATH="$PWD/vmar-install"
+cmake --build build-consumer
+ctest --test-dir build-consumer --output-on-failure
 ```
 
-Ese contraste no altera las dependencias de EQUDIF ni es condición para su instalación.
+En el programa consumidor se incluye `<vmar/vmar.h>`; su archivo
+`CMakeLists.txt` utiliza `find_package(vMAR CONFIG REQUIRED)` y enlaza
+`vmar::core`. El ejemplo está en `examples/external_consumer/`.
 
-### RStudio R — oráculo aplicado independiente y dinámica
+## Validación e interpretación
 
-```r
-setwd("/Users/rubenmorevalencia/Desktop/vMAR_Proyecto/vMAR.EQUDIF")
-stopifnot(file.exists("evidencia/EQ_F4/applied_states_f4.csv"))
-source("reference/run_in_RStudio_EQ_F4.R", encoding="UTF-8")
-source("reference/plot_in_RStudio_EQ_F4.R", encoding="UTF-8")
-```
+El modo de instalación puede verificarse sin ejecutar R. La auditoría
+científica estricta es diferente: exige las 14 referencias históricas
+R–C23 y se activa mediante `VMAR_STRICT_PARITY_FIXTURES=ON`.
+Los resultados de pruebas anteriores no demuestran superioridad universal
+de una política de aprendizaje ni equivalencia completa con FormalSpec.
 
-El oráculo R implementa RK4 de manera independiente, reconstruye y compara los seis casos, las coordenadas, los 3.006 estados, los observables energéticos y los valores ausentes. La figura `evidencia/EQ_F4/10-dinamica-matematica.png` contiene cuatro paneles dinámicos.
+## Reutilización, autoría y citación
 
-Al concluir:
+**Autor:** Rubén Alexander More Valencia.
 
-```sh
-sh scripts/sha256_f4.sh
-```
+Hay metadatos preliminares de citación en `CITATION.cff`. El autor ha
+ratificado la procedencia y la identidad de la publicación; por ello, la
+distribución incorpora ahora la [licencia MIT](LICENSE). La ratificación
+del autor está documentada, pero no sustituye una auditoría independiente
+de toda la historia de contribuciones. Aún no se ha publicado una versión
+oficial en GitHub ni asignado una URL permanente o DOI.
 
-### Preparación para GitHub
-
-El repositorio conserva `README.md` (inglés), `README.es.md` (español), licencia MIT, `CITATION.cff`, `CHANGELOG.md`, ejemplos C/Python y los contratos matemáticos auditados. Se recomienda publicar el código fuente y conservar los archivos binarios de evidencia local en vez de incorporarlos necesariamente al repositorio. Ver `docs/PUBLICACION_GITHUB.md`.
-
----
-
-## Legado EQ-F3 — API e interoperabilidad
-
-## Nuevo en EQ-F3 — API e interoperabilidad
-
-La interfaz pública `include/vmar_equdif/ffi.h` utiliza tipos de tamaño conocido, cadenas prestadas durante la llamada, buffers de salida del consumidor y manejadores opacos con liberación explícita. Funciones principales:
-
-- `vmar_equdif_ffi_abi_version`, `..._features`, `..._pointer_width`: *handshake* ABI antes de utilizar la biblioteca.
-- `..._problem_euler`, `..._problem_order_n`, `..._problem_editable`: contratos de construcción.
-- `..._problem_from_formal_v1`: acepta un `FormalProblem.v1` de otro proveedor; **valida su matemática** en el núcleo C antes de crear el problema.
-- `..._integrate`, `..._trajectory_copy_state`, `..._trajectory_info`: integración y extracción de copias seguras de estados y contadores.
-- `..._problem_release`, `..._trajectory_release`: liberación del recurso nativo y anulación del puntero del llamador.
-
-La ABI es `1.0` y el paquete Python `vmar-equdif` tiene versión de desarrollo `0.3.0.dev1`. El núcleo C23 mantiene la misma matemática de EQ-F2; no se cambió la definición de Euler, RK4 ni las tolerancias de su banco.
-
-### Secuencia EQ-F3 en Lion C
-
-Desde la carpeta raíz, con la biblioteca de EQ-F2 ya conocida:
-
-```sh
-mkdir -p evidencia/EQ_F3
-set -o pipefail
-
-cmake -S . -B build-vmar-equdif -DCMAKE_BUILD_TYPE=Debug -DVMAR_EQUDIF_BUILD_SHARED=ON \
-  2>&1 | tee evidencia/EQ_F3/01-cmake.log
-cmake --build build-vmar-equdif \
-  2>&1 | tee evidencia/EQ_F3/02-compilacion.log
-ctest --test-dir build-vmar-equdif --output-on-failure \
-  2>&1 | tee evidencia/EQ_F3/03-ctest.log
-make check 2>&1 | tee evidencia/EQ_F3/04-make-check.log
-make shared 2>&1 | tee evidencia/EQ_F3/05-shared.log
-make emit
-
-make build/example_eq_f3_ffi
-./build/example_eq_f3_ffi
-```
-
-Se esperan **5 pruebas CTest** (las tres de EQ-F2 y dos nuevas de ABI FFI). La biblioteca se instala opcionalmente con:
-
-```sh
-cmake --install build-vmar-equdif --prefix "$PWD/build-vmar-equdif/stage"
-```
-
-### Secuencia EQ-F3 en Python
-
-Usar Python 3.10 o posterior (macOS/RStudio no se ven afectados):
-
-```sh
-python3 -m venv .venv-eq-f3
-source .venv-eq-f3/bin/activate
-export VMAR_EQUDIF_LIBRARY_PATH="$PWD/build/libvmar_equdif.dylib"
-
-python -m pip install -e ./python
-python -m unittest discover -s python/tests -v \
-  2>&1 | tee evidencia/EQ_F3/11-python-unittest.log
-
-python examples/python/01_integrate.py
-python examples/python/02_formal_problem.py
-python examples/python/03_emit_f3_bank.py --out-dir evidencia/EQ_F3 \
-  2>&1 | tee evidencia/EQ_F3/12-python-emision.log
-```
-
-El *binding* no requiere NumPy, pandas ni un paquete R. El emisor Python usa **exclusivamente la FFI C23** y verifica primero su paridad local contra los CSV C23 de EQ-F2. Debe mostrar `states=2513, cases=18` y emitir `evidencia/EQ_F3/ffi_states_f3.csv` y `ffi_cases_f3.csv`.
-
-### Secuencia EQ-F3 en RStudio R
-
-```r
-setwd("/Users/rubenmorevalencia/Desktop/vMAR_Proyecto/vMAR.EQUDIF")
-stopifnot(file.exists("evidencia/EQ_F3/ffi_states_f3.csv"))
-source("reference/run_in_RStudio_EQ_F3.R", encoding="UTF-8")
-source("reference/plot_in_RStudio_EQ_F3.R", encoding="UTF-8")
-```
-
-El script compara **R original ↔ estados exportados por Python desde C23**, con los mismos controles de orden, valores, rechazos y costo de campo de EQ-F2. Si no localiza los dos archivos R de EQ-F1 en la carpeta hermana, se seleccionan mediante `file.choose()`. Tras un PASS:
-
-```sh
-sh scripts/sha256_f3.sh
-```
-
-El registro incluye la biblioteca compartida, los archivos del enlace FFI, pruebas, estados exportados, el resultado del oráculo R y la sesión RStudio.
-
-La extensión semántica queda **preparada, pero no implementada**: proveedores futuros como `vMAR.Lexico` o `vMAR.PLN` deberán entregar una propuesta `FormalProblem.v1` verificable; ninguna expresión se ejecutará como código arbitrario. Consultar `docs/EQ_F3_INTEROPERABILIDAD.md`.
-
----
-
-## Legado EQ-F2 — Núcleo matemático
-
-## Matemática y límites
-
-| Ruta | Problema | Método | Registro |
-| --- | --- | --- | --- |
-| `euler` | `y'=f(x,y)` restringida | `EULER_EXPLICIT` | `N` evaluaciones de integración, `0` de reporte |
-| `order_n` | EDO lineal de coeficientes constantes, `2 <= n <= 12`, con n condiciones iniciales | `RK4_CLASSICAL` | `4N` integración, `N+1` reporte |
-| `editable` | `a(x)y''+b(x)y'+c(x)y=g(x)` | `RK4_CLASSICAL` | `4N` integración, `0` reporte |
-
-RK4 integra **los estados originales**: `u1=y`, `u2=y'`, …, `un=y^(n-1)`. Euler permanece como ruta histórica explícita; **no se reemplaza el valor por defecto 0.05 del paquete R**. El banco EQ-F1 pasa sus pasos de forma explícita.
-
-La gramática editable admite solo números finitos, `x`, operaciones `+ - * /`, exponentes literales `0..3`, `sin`, `cos`, `exp`; hasta 160 caracteres, 40 nodos y profundidad de expresiones 12. No evalúa código arbitrario. Las referencias `exp`, `sin` y `reciprocal` se verifican antes de la integración; ausencia de referencia **no equivale a error cero**.
-
-El banco contiene 18 casos: 9 válidos y 9 rechazos deliberados. Los rechazos tienen códigos estables; no se comparan textos de error de R y C.
-
-## Lion C / Terminal — secuencia habitual
-
-Abrir la carpeta raíz de este repositorio (`vMAR.EQUDIF`) en CLion o Terminal:
-
-```sh
-mkdir -p evidencia/EQ_F2
-set -o pipefail
-
-cmake -S . -B build-vmar-equdif -DCMAKE_BUILD_TYPE=Debug -DVMAR_EQUDIF_BUILD_SHARED=ON \
-  2>&1 | tee evidencia/EQ_F2/01-cmake.log
-cmake --build build-vmar-equdif \
-  2>&1 | tee evidencia/EQ_F2/02-compilacion.log
-ctest --test-dir build-vmar-equdif --output-on-failure \
-  2>&1 | tee evidencia/EQ_F2/03-ctest.log
-make check 2>&1 | tee evidencia/EQ_F2/04-make-check.log
-make shared 2>&1 | tee evidencia/EQ_F2/05-shared.log
-make emit
-make build/example_eq_f2
-./build/example_eq_f2
-wc -l build/eq_f2_states_c.csv build/eq_f2_cases_c.csv
-```
-
-Resultados esperados: `test_equdif PASS`; `EQ-F2 C23 deterministic emit PASS, cases=18`; archivo de estados con **2.514 líneas** (incluida cabecera), archivo de resumen con **19 líneas**. En macOS la biblioteca compartida es `build/libvmar_equdif.dylib`; en Linux `build/libvmar_equdif.so`.
-
-El código compilado en C no carga archivos o funciones R. Lee **únicamente** los 18 datos de entrada de `cases/EQ_F1_BANCO.csv` y produce:
-
-- `build/eq_f2_states_c.csv`: estados, índice, método y coordenada;
-- `build/eq_f2_cases_c.csv`: aceptación, etapa, costo de integración/reporte y código de estado nativo.
-
-## RStudio R — oráculo independiente
-
-Tras ejecutar EQ-F1 con la fuente original R y generar `01-casos-r.csv` y `02-estados-r.csv`:
-
-```r
-setwd("/Users/rubenmorevalencia/Desktop/vMAR_Proyecto/vMAR.EQUDIF")
-stopifnot(file.exists("build/eq_f2_states_c.csv"),
-          file.exists("build/eq_f2_cases_c.csv"))
-source("reference/run_in_RStudio_EQ_F2.R", encoding = "UTF-8")
-```
-
-El ejecutor localiza automáticamente las evidencias de la carpeta hermana `vMAR.EQUDIF_EQ_F1/evidencia/EQ_F1` o dentro del propio repositorio; si no están ahí, permite seleccionarlas con `file.choose()` sin juntar carpetas C y R. Si necesitas **volver a generar el oráculo R independiente**, ejecuta previamente `source("reference/run_in_RStudio_EQ_F1.R", encoding="UTF-8")`: escogerás el ZIP original de EQUDIF R, sin copiar su código al núcleo C. La comparación exige idénticas claves de estados, estados finitos, estados dentro de `atol=1e-10` y `rtol=1e-8`, misma etapa de rechazo y mismos contadores de evaluaciones; registra `evidencia/EQ_F2/08-paridad-r-c23.csv`. No se reutilizan los resultados de C como referencia R.
-
-Para concluir la evidencia:
-
-```sh
-sh scripts/sha256_f2.sh
-```
-
-## Uso de la API C23
-
-Ver `examples/c/01_order_n.c`. Las tres fábricas `vmar_equdif_problem_euler`, `vmar_equdif_problem_order_n`, `vmar_equdif_problem_editable` generan problemas inmutables con estado propio. `vmar_equdif_integrate` crea una trayectoria con propiedad de memoria del llamador. Cada recurso se libera con `vmar_equdif_problem_free` y `vmar_equdif_trajectory_free`.
-
-La biblioteca se instala mediante CMake (`cmake --install ... --prefix ...`). La futura fase EQ-F3 deberá declarar un ABI FFI versionado para Python y otras lenguas y un adaptador `FormalProblem.v1` para consumidores semánticos.
-
-**Licencia:** MIT. **Alcance:** experimentación y validación matemática; sin decisiones clínicas automáticas.
+Consultar también el [registro G0.9-A.1](docs/G0.9-A1_PUBLIC_API_INSTALL_VERSION_AUDIT.md),
+el [historial de versiones](CHANGELOG.md) y la documentación en inglés.
