@@ -1,0 +1,16 @@
+{
+  "protocol": "EQ-F4-APPLIED/1.0",
+  "integrator": "RK4_CLASSICAL",
+  "core": "C23 (via Python ctypes FFI)",
+  "ffi_abi": [
+    1,
+    0
+  ],
+  "features": 127,
+  "bank_sha256": "089443bf34f669cd29c1caef0def3dfe0901648171a149d326d1da6ffc7ec120",
+  "cases": 6,
+  "states": 3006,
+  "steps_per_case": 500,
+  "registered_reference_forcing": false,
+  "quadrature": "trapezoidal observational, no extra field calls"
+}

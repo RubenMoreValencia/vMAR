@@ -1,0 +1,10 @@
+cmake_minimum_required(VERSION 3.21)
+project(equdif_vmar_consumer LANGUAGES C)
+enable_testing()
+find_package(vmar_equdif 0.5.0 EXACT REQUIRED CONFIG)
+find_package(vMAR CONFIG REQUIRED)
+add_executable(equdif_vmar_field_consumer field_consumer.c)
+target_link_libraries(equdif_vmar_field_consumer PRIVATE
+  vmar_equdif::vmar_equdif vmar::core)
+set_target_properties(equdif_vmar_field_consumer PROPERTIES C_STANDARD 23 C_STANDARD_REQUIRED YES)
+add_test(NAME equdif_field_integrated_by_vmar COMMAND equdif_vmar_field_consumer)

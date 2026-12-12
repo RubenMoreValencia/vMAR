@@ -1,0 +1,19 @@
+case_id,kind,route,method,equation,a,b,c,g,ics,x0,y0,dy0,x1,steps,registered_reference,analytic_reference,expected_stage,expected_status,notes
+EUL_01,positive,euler,EULER_EXPLICIT,y'=xy,,,,,,0,2,,0.4,8,,euler_xy,integrate,accepted,Euler historical first order
+EUL_02,positive,euler,EULER_EXPLICIT,y'=y^2,,,,,,0,1,,0.2,4,,euler_y2,integrate,accepted,Euler nonlinear known exact curve
+ORD_H3,positive,order_n,RK4_CLASSICAL,y'''+3*y''+3*y'+y=0,,,,,y(0)=1;y'(0)=-1;y''(0)=1,0,,,2,80,,h3_exp,integrate,accepted,Third order companion
+ORD_H4,positive,order_n,RK4_CLASSICAL,y^(4)+2*y''+y=0,,,,,y(0)=0;y'(0)=1;y''(0)=0;y'''(0)=-1,0,,,2,80,,h4_sin,integrate,accepted,Fourth order reference
+ORD_H4_SEC,positive,order_n,RK4_CLASSICAL,y^(4)+2*y''+y=0,,,,,y(0)=0;y'(0)=0;y''(0)=2;y'''(0)=0,0,,,8,160,,h4_xsin,integrate,accepted,Secular solution with external analytic reference
+EDIT_H7,positive,editable,RK4_CLASSICAL,,1+x^2,x,1,(x^2+x+2)*exp(x),,0,1,1,2,200,exp,exp,integrate,accepted,Editable H7
+EDIT_H8,positive,editable,RK4_CLASSICAL,,1,2/x,0,0,,1,1,-1,2,200,reciprocal,reciprocal,integrate,accepted,Editable H8 domain positive
+EDIT_H9,positive,editable,RK4_CLASSICAL,,1,x,x^2,(x^2-1)*sin(x)+x*cos(x),,0,0,1,2,200,sin,sin,integrate,accepted,Editable H9
+EDIT_NOREF,positive,editable,RK4_CLASSICAL,,1+x^2,x,1,cos(x),,0,1,0,1,40,,none,integrate,accepted,No analytic reference should not produce zero error
+EUL_BAD_STEP,negative,euler,EULER_EXPLICIT,y'=xy,,,,,,0,2,,0.4,0,,none,integrate,rejected,Euler zero step refused
+ORD_BAD_ORDER,negative,order_n,RK4_CLASSICAL,y^(13)+y=0,,,,,y(0)=1;y'(0)=1,0,,,2,40,,none,parse,rejected,Order greater than twelve
+ORD_BAD_IC,negative,order_n,RK4_CLASSICAL,y''+y=0,,,,,y(0)=1,0,,,2,40,,none,ir,rejected,Incomplete initial conditions
+EDIT_CODE,negative,editable,RK4_CLASSICAL,,system('echo unsafe'),0,0,0,,0,0,0,2,40,,none,parse,rejected,No arbitrary R execution
+EDIT_FUN,negative,editable,RK4_CLASSICAL,,sqrt(x),0,0,0,,0,0,0,2,40,,none,parse,rejected,Unsupported function
+EDIT_POWER,negative,editable,RK4_CLASSICAL,,1,x^10,0,0,,0,0,0,2,40,,none,parse,rejected,Power outside literal range
+EDIT_SINGULAR,negative,editable,RK4_CLASSICAL,,1,2/x,0,0,,0,1,-1,2,40,,none,ir,rejected,Division singular at starting point
+EDIT_ZERO_LEAD,negative,editable,RK4_CLASSICAL,,0,0,0,0,,0,0,0,2,40,,none,ir,rejected,Leading coefficient vanishes
+EDIT_WRONG_REF,negative,editable,RK4_CLASSICAL,,1,0,1,0,,0,0,1,2,40,exp,none,ir,rejected,False exact reference must be rejected

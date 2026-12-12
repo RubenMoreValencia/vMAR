@@ -1,0 +1,13 @@
+contract_id,source_R,component_C23,mathematical_invariant,positive_case,negative_case,oracle_output,acceptance,status
+E01,R/07_dinamica_visual.R,solver/euler,first-order explicit Euler and N calls,EUL_01,EUL_BAD_STEP,scalar states and declared step,matched R values under explicit step,defined
+E02,R/71_f20a_ir_orden_n.R,parser/order_n,derivative order 2 to 12 and companion matrix,ORD_H3,ORD_BAD_ORDER,normalized original state identities,matching admissibility and matrix,defined
+E03,R/74_f20b_rk4_y_proyecciones.R,solver/rk4_order_n,4N integration field evaluations plus N+1 reporting,ORD_H4,ORD_BAD_IC,full original states and field rates,matched R within paired tolerances,defined
+E04,R/93_f20l3_gramatica_operadores.R,mathlex/parser_editable,whitelisted coefficients and explicit domain,EDIT_H7,EDIT_CODE,typed coefficient expressions and errors,same accepted or rejected expressions,defined
+E05,R/93_f20l3_gramatica_operadores.R,solver/rk4_editable,second-order states u1 and u2 with 4N integration,EDIT_H8,EDIT_SINGULAR,trajectory and cost,matched states and error contract,defined
+E06,R/72_f20a_referencias_y_compatibilidad.R,audit/references,registered analytic reference is independent of NN,ORD_H3,EDIT_WRONG_REF,per-state exact errors or missingness,reference type never invented,defined
+E07,R/94_f20l32_auditoria_editables.R,audit/domain,finite-grid singularity screening with stated limits,EDIT_H9,EDIT_POWER,diagnostic and provenance,invalid domain rejected without general stability claim,defined
+E08,R/95_f20l33_sin_solucion_exacta.R,audit/residuals,no analytic reference is distinct from zero error,EDIT_NOREF,EDIT_FUN,explicitly absent exact error,no fabricated exact solution,defined
+E09,R/01_gramatica.R,contract/error_status,error class separated from metric quality,EUL_02,ORD_BAD_ORDER,typed rejection and error message,stable C status category,defined
+E10,R/02_problema.R,adapters/semantic,formal problem remains independent of language provider,ORD_H4,EDIT_CODE,source and formal identity,validated candidates do not bypass parser,planned_adapter
+E11,R/61_f19c_rk4_vectorial.R,adapters/vmar_differential,compatibility before solver reuse,ORD_H3,ORD_BAD_IC,algorithm and state mapping,verified compatibility or justified own solver,pending_audit
+E12,R/84_f20g_control_adaptativo.R,extensions/neural_control,training decisions do not modify source equation,EDIT_NOREF,EDIT_WRONG_REF,trace and control scope,no premature native training claim,extension_only

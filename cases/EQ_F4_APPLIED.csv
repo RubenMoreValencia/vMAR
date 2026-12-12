@@ -1,0 +1,7 @@
+case_id,family,omega,zeta,amplitude,x0,x1,steps,y0,dy0
+OSC_Z015,oscillator,1,0.15,0,0,10,500,1,0
+OSC_Z100,oscillator,1,1,0,0,10,500,1,0
+OSC_Z150,oscillator,1,1.5,0,0,10,500,1,0
+FORCE_A000,forced,1,0.2,0,0,10,500,0,0
+FORCE_A050,forced,1,0.2,0.5,0,10,500,0,0
+FORCE_A100,forced,1,0.2,1,0,10,500,0,0

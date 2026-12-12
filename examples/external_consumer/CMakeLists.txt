@@ -1,19 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
-project(vmar_external_consumer LANGUAGES C)
-
-set(CMAKE_C_STANDARD 23)
-set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_C_EXTENSIONS OFF)
-
-find_package(vMAR CONFIG REQUIRED)
-
-add_executable(vmar_external_consumer main.c)
-target_link_libraries(vmar_external_consumer PRIVATE vmar::core)
-
-add_executable(vmar_step_observation_consumer step_observation.c)
-target_link_libraries(vmar_step_observation_consumer PRIVATE vmar::core)
-
+project(equdif_installed_consumer LANGUAGES C)
 enable_testing()
-add_test(NAME vmar_external_consumer_smoke COMMAND vmar_external_consumer)
-add_test(NAME vmar_step_observation_installed_consumer
-         COMMAND vmar_step_observation_consumer)
+find_package(vmar_equdif 0.5.0 EXACT REQUIRED CONFIG)
+add_executable(equdif_state_space_consumer state_space_consumer.c)
+target_link_libraries(equdif_state_space_consumer PRIVATE vmar_equdif::vmar_equdif)
+set_target_properties(equdif_state_space_consumer PROPERTIES C_STANDARD 23 C_STANDARD_REQUIRED YES)
+add_test(NAME equdif_installed_state_space_consumer COMMAND equdif_state_space_consumer)

@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+src/vmar_equdif/__init__.py
+src/vmar_equdif/_api.py
+src/vmar_equdif/_native.py
+src/vmar_equdif/applied.py
+src/vmar_equdif.egg-info/PKG-INFO
+src/vmar_equdif.egg-info/SOURCES.txt
+src/vmar_equdif.egg-info/dependency_links.txt
+src/vmar_equdif.egg-info/top_level.txt
+tests/test_applied_f4.py
+tests/test_native_binding.py
+tests/test_state_space_eq_f5.py
